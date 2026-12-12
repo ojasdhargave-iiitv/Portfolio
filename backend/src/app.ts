@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import contactRoutes from './routes/contact';
+import modelRoutes from './routes/models';
 import { errorHandler } from './middleware/errorHandler';
 
 dotenv.config();
@@ -16,6 +17,7 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/api/contact', contactRoutes);
+app.use('/api/models', modelRoutes);
 app.use(errorHandler);
 
 export default app;

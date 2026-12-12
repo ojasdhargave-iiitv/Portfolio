@@ -13,27 +13,18 @@ import instagramIcon from './assets/images/instagram.webp';
 // @ts-ignore
 import movesCabseFont from './assets/fonts/MovesCabse-Regular.ttf';
 import LiquidDistortion from './components/LiquidDistortion';
+import IdCard3D from './components/IdCard3D';
 import { LiquidGlassButton } from './components/ui/LiquidGlassButton';
+import { workCategories } from './data/projects';
+import { WorksFolder } from './components/WorksFolder';
+import { WorksCategoryPage } from './components/WorksCategoryPage';
 
-// PortionUp images
-import portionup1 from './assets/images/portionup/1.png';
-import portionup2 from './assets/images/portionup/2.png';
-import portionup3 from './assets/images/portionup/3.png';
-import portionup4 from './assets/images/portionup/4.png';
-import portionup5 from './assets/images/portionup/5.png';
-
-// Citrusaas images
-import citrusaas1 from './assets/images/citrusaas/1.png';
-import citrusaas2 from './assets/images/citrusaas/2.png';
-import citrusaas3 from './assets/images/citrusaas/3.png';
-import citrusaas4 from './assets/images/citrusaas/4.png';
-
-// Self Driving Car images
-import selfdrivingcar1 from './assets/images/selfdrivingcar/1.png';
-
-// Citrova images
-import citrova1 from './assets/images/citrova/1.png';
-import citrova2 from './assets/images/citrova/2.png';
+const getCategorySlugFromPath = (): string | null => {
+  const match = window.location.pathname.match(/^\/works\/([^/]+)\/?$/);
+  if (!match) return null;
+  const slug = match[1];
+  return workCategories.some((c) => c.slug === slug) ? slug : null;
+};
 
 
 const menuItems = [
@@ -228,133 +219,6 @@ const socialPlatforms = [
   }
 ];
 
-interface ProjectSlideshowProps {
-  images: string[];
-  githubUrl: string;
-}
-
-function ProjectSlideshow({ images, githubUrl }: ProjectSlideshowProps) {
-  const [currentIdx, setCurrentIdx] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
-
-  useEffect(() => {
-    if (images.length <= 1 || isHovered) return;
-
-    const interval = setInterval(() => {
-      setCurrentIdx((prev) => (prev + 1) % images.length);
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [images, isHovered]);
-
-  const handlePrev = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setCurrentIdx((prev) => (prev - 1 + images.length) % images.length);
-  };
-
-  const handleNext = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setCurrentIdx((prev) => (prev + 1) % images.length);
-  };
-
-  const handleDotClick = (idx: number, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setCurrentIdx(idx);
-  };
-
-  const handleImageClick = () => {
-    window.open(githubUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  return (
-    <div
-      className="project-slideshow"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onClick={handleImageClick}
-    >
-      {images.map((img, idx) => (
-        <img
-          key={img}
-          src={img}
-          alt={`Slide ${idx + 1}`}
-          className={`slideshow-img ${idx === currentIdx ? 'active' : ''}`}
-        />
-      ))}
-
-      <div className="slideshow-overlay" />
-
-      {images.length > 1 && (
-        <>
-          <button
-            className="slideshow-arrow prev"
-            onClick={handlePrev}
-            aria-label="Previous image"
-          >
-            ‹
-          </button>
-          <button
-            className="slideshow-arrow next"
-            onClick={handleNext}
-            aria-label="Next image"
-          >
-            ›
-          </button>
-
-          <div className="slideshow-dots">
-            {images.map((_, idx) => (
-              <span
-                key={idx}
-                className={`slideshow-dot ${idx === currentIdx ? 'active' : ''}`}
-                onClick={(e) => handleDotClick(idx, e)}
-              />
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-const projects = [
-  {
-    title: "PortionUp: Automated Meal Nutrient Estimator",
-    shortName: "portionup",
-    tag: "REAL-TIME FOOD DETECTION & PORTION TRACKING",
-    description: "Built with YOLO & OpenCV achieving 88% mAP. Mapped detected items to calories & macronutrients with <10% variance and 35% latency reduction.",
-    githubUrl: "https://github.com/ojasdhargave-iiitv/portionup",
-    images: [portionup1, portionup2, portionup3, portionup4, portionup5],
-    techStack: ["Python", "YOLO", "OpenCV", "FastAPI", "React Native", "TypeScript", "React"]
-  },
-  {
-    title: "SaaS Backend Boilerplate IDE",
-    shortName: "saas-boilerplate",
-    tag: "MODULAR BOILERPLATE ENGINE & INTEGRATED IDE",
-    description: "Automates production boilerplate with auth, RBAC, DB, and payments. In-browser editor with compilation + execution runtime.",
-    githubUrl: "https://github.com/ojasdhargave-iiitv/CitruSaaS",
-    images: [citrusaas1, citrusaas2, citrusaas3, citrusaas4],
-    techStack: ["TypeScript", "React", "Node.js", "Express", "Docker", "PostgreSQL"]
-  },
-  {
-    title: "Self Driving Car",
-    shortName: "self-driving-car",
-    tag: "VANILLA JS NEURAL NETWORK & AUTONOMOUS TRAFFIC",
-    description: "Implemented entirely in vanilla JavaScript with zero library dependencies. Features ray-casting sensors and neural path finding.",
-    githubUrl: "https://github.com/ojasdhargave-iiitv/Self_driving_Car",
-    images: [selfdrivingcar1],
-    techStack: ["JavaScript", "Neural Networks"]
-  },
-  {
-    title: "Citrova",
-    shortName: "citrova",
-    tag: "ORGAN DONATION & TRANSPLANT MANAGEMENT",
-    description: "Full-stack platform streamlining transplant tracking workflows. Integrated Matplotlib & NumPy for real-time statistical insights.",
-    githubUrl: "https://github.com/ojasdhargave-iiitv/Citrova-OrganDonation-Procurement-dbmsProject",
-    images: [citrova1, citrova2],
-    techStack: ["Python", "Flask", "MySQL", "HTML", "Bootstrap", "Matplotlib", "NumPy"]
-  }
-];
-
 
 // Helper to create cubic-bezier easing function
 function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
@@ -452,9 +316,42 @@ export default function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const targetScrollRef = useRef(0);
   const currentScrollRef = useRef(0);
+  const [activeCategorySlug, setActiveCategorySlug] = useState<string | null>(() => getCategorySlugFromPath());
+  const activeCategorySlugRef = useRef<string | null>(activeCategorySlug);
+  activeCategorySlugRef.current = activeCategorySlug;
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveCategorySlug(getCategorySlugFromPath());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const scrollToSection = (targetVal: number) => {
     targetScrollRef.current = targetVal;
+  };
+
+  const openCategoryPage = (slug: string) => {
+    window.history.pushState({}, '', `/works/${slug}`);
+    setActiveCategorySlug(slug);
+    window.scrollTo(0, 0);
+  };
+
+  const backToWorks = () => {
+    window.history.pushState({}, '', '/');
+    setActiveCategorySlug(null);
+    targetScrollRef.current = 1.6;
+    currentScrollRef.current = 1.6;
+    setScrollProgress(1.6);
+  };
+
+  const goHome = () => {
+    window.history.pushState({}, '', '/');
+    setActiveCategorySlug(null);
+    targetScrollRef.current = 0;
+    currentScrollRef.current = 0;
+    setScrollProgress(0);
   };
 
   const [progress, setProgress] = useState(0);
@@ -700,6 +597,7 @@ export default function App() {
   // Scroll tracking with damping (inertia)
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
+      if (activeCategorySlugRef.current) return;
       // More scroll in hand: reduced by 50% for lower sensitivity
       const speedMultiplier = 0.000175;
       let newTarget = targetScrollRef.current + e.deltaY * speedMultiplier;
@@ -709,12 +607,14 @@ export default function App() {
 
     let touchStart = 0;
     const handleTouchStart = (e: TouchEvent) => {
+      if (activeCategorySlugRef.current) return;
       if (e.touches.length > 0) {
         touchStart = e.touches[0].clientY;
       }
     };
 
     const handleTouchMove = (e: TouchEvent) => {
+      if (activeCategorySlugRef.current) return;
       if (e.touches.length > 0) {
         const touchCurrent = e.touches[0].clientY;
         const deltaY = touchStart - touchCurrent;
@@ -880,6 +780,22 @@ export default function App() {
   }
   const contactEased = contactLocalProgress * (2 - contactLocalProgress);
   const contactOpacity = contactEased;
+
+  const activeCategory = activeCategorySlug
+    ? workCategories.find((cat) => cat.slug === activeCategorySlug) ?? null
+    : null;
+
+  if (activeCategory) {
+    return (
+      <WorksCategoryPage
+        category={activeCategory}
+        hdbgUrl={hdbgUrl}
+        logoUrl={logoUrl}
+        onBackToWorks={backToWorks}
+        onGoHome={goHome}
+      />
+    );
+  }
 
   return (
     <div
@@ -1181,6 +1097,12 @@ export default function App() {
             <div className="location-label">CURRENTLY BASED IN <br /><a href="https://maps.google.com/?q=Nagpur" target="_blank" rel="noopener noreferrer" className='texttrans' style={{ transition: 'color 0.3s ease' }}>NAG</a> | <a href="https://maps.google.com/?q=Ahmedabad" target="_blank" rel="noopener noreferrer" className='texttrans' style={{ transition: 'color 0.3s ease' }}>AMD</a></div>
           </div>
 
+          <IdCard3D
+            scrollProgress={scrollProgress}
+            liftProgress={progress1}
+            opacity={1}
+          />
+
           <div className="scroll-pill" style={{ opacity: pillOpacity, pointerEvents: pillOpacity > 0 ? 'auto' : 'none' }}>
             <span>scroll to unveil magic</span>
           </div>
@@ -1206,16 +1128,10 @@ export default function App() {
           </div>
         </div>
 
-        {/* Section 3: Works (Horizontal Scroll & Off-White background transition) */}
+        {/* Section 3: Works (Classifications Folders & Off-White background transition) */}
         <div className="section works-section">
-          <div
-            className="works-track"
-            style={{
-              '--progress3': progress3,
-              transform: `translateX(var(--works-tx, ${-progress3 * 125}vw))`
-            } as React.CSSProperties}
-          >
-            {/* Vertically stacked Title scrolling with the track */}
+          <div className="works-folders-layout">
+            {/* Vertically stacked Title */}
             <div className="works-vertical-title">
               <span>W</span>
               <span>O</span>
@@ -1224,68 +1140,16 @@ export default function App() {
               <span>S</span>
             </div>
 
-            {projects.map((project, idx) => (
-              <div
-                className="work-card"
-                key={idx}
-                onClick={() => window.open(project.githubUrl, '_blank', 'noopener,noreferrer')}
-              >
-                {/* Card Header */}
-                <div className="work-card-header">
-                  <span className="work-card-project-name">{project.title}</span>
-                  <div className="work-card-header-dots">
-                    <span className="header-dot"></span>
-                    <span className="header-dot"></span>
-                  </div>
-                </div>
-
-                {/* Card Middle: Image Slideshow */}
-                <div className="work-card-image-wrap" onClick={(e) => e.stopPropagation()}>
-                  <ProjectSlideshow images={project.images} githubUrl={project.githubUrl} />
-                </div>
-
-                {/* Card Bottom: Description, Tech Stack, Count, and See More Button */}
-                <div className="work-card-footer-container">
-                  <p className="work-card-desc">{project.description}</p>
-
-                  <div className="work-card-tech-stack" onClick={(e) => e.stopPropagation()}>
-                    {project.techStack.map((tech) => (
-                      <span key={tech} className="tech-badge">{tech}</span>
-                    ))}
-                  </div>
-
-                  <div className="work-card-footer-row">
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="work-card-link-underlined"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {project.shortName}
-                    </a>
-
-                    <div className="work-card-footer-right" onClick={(e) => e.stopPropagation()}>
-                      <div className="work-card-count">
-                        <svg className="count-arrow" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                          <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                        <span>0{idx + 1}/0{projects.length}</span>
-                      </div>
-                      <div className="footer-separator" />
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="work-card-btn"
-                      >
-                        See more
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
+            <div className="works-folders-grid">
+              {workCategories.map((category) => (
+                <WorksFolder
+                  key={category.slug}
+                  name={category.name}
+                  projectCount={category.projects.length}
+                  onClick={() => openCategoryPage(category.slug)}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
