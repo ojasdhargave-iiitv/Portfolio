@@ -17,12 +17,13 @@ interface IdCard3DProps {
   frontConfig?: IdCardFrontConfig;
 }
 
-const DEFAULT_MODEL_PATH = '/api/models/id-card';
+const STATIC_MODEL_PATH = '/models/id-card.glb';
+const API_MODEL_PATH = '/api/models/id-card';
 
 function getModelEndpoint(): string {
   const metaEnv = (import.meta as unknown as { env?: { VITE_API_URL?: string } }).env;
   const apiBase = (metaEnv?.VITE_API_URL || '').trim().replace(/\/+$/, '');
-  return apiBase ? `${apiBase}${DEFAULT_MODEL_PATH}` : DEFAULT_MODEL_PATH;
+  return apiBase ? `${apiBase}${API_MODEL_PATH}` : STATIC_MODEL_PATH;
 }
 
 /**
