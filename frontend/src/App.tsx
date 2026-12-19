@@ -1327,7 +1327,7 @@ export default function App() {
               }}
             >
               <a
-                href="https://drive.google.com/file/d/1g-Doh-Um_tOnrHbH-erH2-A2VQFOPY_r/view?usp=sharing"
+                href="https://drive.google.com/file/d/1FVLsmuaUrT7C7CLggNX76KxMIIp342G7/view?usp=sharing"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="resume-btn"
